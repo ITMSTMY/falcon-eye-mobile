@@ -1,0 +1,26 @@
+name: Falcon Eye Runner Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test Linux
+        run: echo "Linux Runner OK"
+
+  test-mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    steps:
+      - name: Test macOS
+        run: |
+          echo "Mac Runner OK"
+          sw_vers
+          uname -m
+          xcodebuild -version
