@@ -12,16 +12,17 @@ concurrency:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 30
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check macOS and Xcode
+      - name: Check Mac environment
         run: |
           sw_vers
+          uname -m
           xcodebuild -version
 
       - name: Setup Flutter
@@ -30,12 +31,11 @@ jobs:
           flutter-version: '3.38.5'
           channel: stable
 
-      - name: Flutter version
-        run: flutter --version
-
       - name: Initialize iOS platform
         run: |
-          flutter create --platforms=ios --org com.falconeye --project-name falcon_eye_mobile .
+          if [ ! -d ios ]; then
+            flutter create --platforms=ios --org com.falconeye --project-name falcon_eye_mobile .
+          fi
 
       - name: Install dependencies
         run: flutter pub get
@@ -51,5 +51,5 @@ jobs:
         with:
           name: Falcon-Eye-iOS-Beta
           path: build/ios/iphoneos/Runner.app
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: error
