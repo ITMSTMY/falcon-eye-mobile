@@ -59,3 +59,12 @@ flutter build apk --release
 ```
 
 Install `build/app/outputs/flutter-apk/app-release.apk` on an Android test device. The review build uses a local debug certificate. Google Play distribution requires the owner's production signing configuration.
+
+## Account sign-in
+
+The account screen supports existing usernames and verified email accounts.
+Email registration and password reset appear when the server advertises
+`email_auth`. The app keeps the authenticated session in memory. For local
+review against an approved HTTPS staging server, build with
+`--dart-define=FALCON_ACCOUNT_ORIGIN=https://your-staging-host`. The alert feed
+continues to use the existing production URL.

@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'account.dart';
 import 'alerts.dart';
 import 'report.dart';
 
@@ -31,6 +32,22 @@ class FalconEyeApp extends StatefulWidget {
 
 class _FalconEyeAppState extends State<FalconEyeApp> {
   late bool arabic = widget.preferences.getString('language') != 'en';
+  final accountClient = http.Client();
+  late final accountApi = AccountApi(
+    accountClient,
+    Uri.parse(
+      const String.fromEnvironment(
+        'FALCON_ACCOUNT_ORIGIN',
+        defaultValue: 'https://cyber-alert-global.onrender.com',
+      ),
+    ),
+  );
+
+  @override
+  void dispose() {
+    accountClient.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -53,6 +70,7 @@ class _FalconEyeAppState extends State<FalconEyeApp> {
     home: HomePage(
       preferences: widget.preferences,
       api: widget.api,
+      accountApi: accountApi,
       arabic: arabic,
       switchLanguage: () {
         setState(() => arabic = !arabic);
@@ -70,12 +88,14 @@ class HomePage extends StatefulWidget {
     required this.preferences,
     required this.arabic,
     required this.switchLanguage,
+    required this.accountApi,
     this.api,
   });
 
   final SharedPreferences preferences;
   final bool arabic;
   final VoidCallback switchLanguage;
+  final AccountApi accountApi;
   final AlertApi? api;
 
   @override
@@ -789,6 +809,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: t('الحساب', 'Account'),
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) =>
+                    AccountPage(api: widget.accountApi, arabic: widget.arabic),
+              ),
+            ),
+          ),
           TextButton(
             onPressed: widget.switchLanguage,
             child: Text(widget.arabic ? 'English' : 'العربية'),
