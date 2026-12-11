@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -117,7 +118,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         unawaited(refresh(playAudible: false));
       }
     });
-    if (push) unawaited(configurePush(true));
+    if (defaultTargetPlatform == TargetPlatform.iOS && push) {
+      unawaited(configurePush(true));
+    }
     unawaited(refresh());
     scheduleRollover();
     polling = Timer.periodic(const Duration(minutes: 3), (_) {
@@ -727,19 +730,20 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         onPressed: playSound,
         child: Text(t('اختبار الصوت', 'Test sound')),
       ),
-      SwitchListTile(
-        value: push,
-        title: Text(
-          t('تسجيل الجهاز لإشعارات آيفون', 'Register device for iPhone push'),
-        ),
-        subtitle: Text(
-          t(
-            'يتطلب تسليم الإشعارات ربط الخادم بخدمة Apple Push Notification.',
-            'Delivery requires a server integration with Apple Push Notification service.',
+      if (defaultTargetPlatform == TargetPlatform.iOS)
+        SwitchListTile(
+          value: push,
+          title: Text(
+            t('تسجيل الجهاز لإشعارات آيفون', 'Register device for iPhone push'),
           ),
+          subtitle: Text(
+            t(
+              'يتطلب تسليم الإشعارات ربط الخادم بخدمة Apple Push Notification.',
+              'Delivery requires a server integration with Apple Push Notification service.',
+            ),
+          ),
+          onChanged: configuringPush ? null : configurePush,
         ),
-        onChanged: configuringPush ? null : configurePush,
-      ),
       if (pushStatus != null)
         Text(switch (pushStatus) {
           'registered' => t(
