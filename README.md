@@ -2,7 +2,7 @@
 
 Falcon Eye Early Warning System (FEWS) · عين الصقر للإنذار المبكر
 
-Native Flutter app for iPhone and Android. The reference release and backend contract are Falcon Eye V4.9.18. The app uses the production palette and icon, with Arabic right-to-left and English layouts.
+Native Flutter app for iPhone and Android. The reference release and backend contract are Falcon Eye V4.9.19. The app uses the production palette and icon, with Arabic right-to-left and English layouts.
 
 Owner: Tahseen M. Yaseen · © 2026 · All rights reserved.
 
@@ -10,6 +10,7 @@ Production: https://cyber-alert-global.onrender.com/
 
 ## Data and reporting
 
+- Advisory links use the readable vendor URL or the CVE record fallback; raw JSON/CSAF feeds are not opened in the app.
 - The app reads `GET /api/alerts` and checks `meta.scope_version` before displaying records. All alert views and exports use today and the preceding two UTC dates from the server's qualifying `date` field. The historical `archive` field is excluded. The API is read-only for the app.
 - Priority uses CVSS 9–10 or confirmed exploitation, ordered by exploitation, score, then date. The new exploitation filter uses `new_exploitation`. Executive reports use the separate `exploited` field. Pending means both CVSS and source severity are absent. Saudi CERT / NCA matches the exact source component.
 - Vendor and product selections match a single affected pair. The dashboard deduplicates records by vendor, product, and advisory ID and counts product-family/day groups. The executive report uses all matching records and counts each matching vendor once per record. CSV and native print/PDF include the source-reported fields and snapshot metadata.
@@ -46,12 +47,12 @@ FALCON_LIVE_SNAPSHOT=/tmp/falcon-eye-alerts.json flutter test --no-pub test/aler
 
 1. On a macOS runner with an App Store-accepted Xcode/iOS SDK, check the unsigned artifact first with `flutter build ios --release --no-codesign`. The project targets iPhone and uses the existing generated bundle ID `com.falconeye.falconEyeMobile`. Confirm ownership of that ID or select the owner's existing App Store bundle ID before signing.
 2. In the Apple Developer account, enable Push Notifications for the confirmed App ID. Configure the owner’s signing team and matching provisioning profiles for Runner. Debug uses the development APNs environment. Profile and Release use production. Keep signing keys and credentials in owner-managed secret storage.
-3. With signing configured and an unused build number, run `flutter build ipa --release --build-name 4.9.18 --build-number <number>`. Validate the archive and confirm the signed entitlements, bundled privacy manifest, and App Store icon. The unsigned GitHub artifact cannot be submitted.
+3. With signing configured and an unused build number, run `flutter build ipa --release --build-name 4.9.19 --build-number <number>`. Validate the archive and confirm the signed entitlements, bundled privacy manifest, and App Store icon. The unsigned GitHub artifact cannot be submitted.
 4. Verify the Arabic and English layouts, live fetch and error states, source links, report sharing and printing, notification permission, and audio on a physical iPhone. Test end-to-end APNs after the sender contract is available. Complete the App Store Connect privacy disclosures, screenshots, support details, and review metadata from the owner’s account. Upload, distribute through TestFlight, and submit for review only with owner approval.
 
 ## Android review build
 
-The Android app shares the three-day V4.9.18 feed, filters, reports, and bilingual interface. It supports in-app alert audio, Android's CSV share sheet, and the system print dialog for saving PDFs. Android background push requires a separate sender integration.
+The Android app shares the three-day V4.9.19 feed, filters, reports, and bilingual interface. It supports in-app alert audio, Android's CSV share sheet, and the system print dialog for saving PDFs. Android background push requires a separate sender integration.
 
 ```sh
 flutter pub get

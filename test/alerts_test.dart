@@ -17,6 +17,35 @@ Alert alert(String id, String date, [Map<String, dynamic> extra = const {}]) =>
     });
 
 void main() {
+  test('mobile links prefer readable advisories, never raw feeds', () {
+    const id = 'CVE-2026-53914';
+    const raw =
+        'https://www.oracle.com/docs/tech/security-alerts/cspudec2026csaf.json';
+    const human = 'https://www.oracle.com/security-alerts/cspudec2026.html';
+    expect(
+      advisoryUri(alert(id, '2026-12-15', {'url': human})).toString(),
+      human,
+    );
+    expect(
+      advisoryUri(alert(id, '2026-12-15', {'url': raw})).toString(),
+      'https://www.cve.org/CVERecord?id=$id',
+    );
+    expect(advisoryUri(alert('NCA 123', '2026-12-15', {'url': raw})), isNull);
+    for (final value in [
+      raw,
+      '$raw?download=1',
+      'https://www.cisco.com/.well-known/csaf/example.JSON',
+      'https://example.com/feed%2Ejson',
+      'https://raw.githubusercontent.com/example/feed',
+      'https://example.com/json',
+      'http://example.com/advisory',
+      'https://user:pass@example.com/advisory',
+    ]) {
+      expect(readableAdvisoryUri(value), isNull, reason: value);
+    }
+    expect(readableAdvisoryUri(human).toString(), human);
+  });
+
   test('keeps today and the two preceding UTC dates only', () {
     final rows = recentAlerts([
       alert('old', '2026-12-07'),

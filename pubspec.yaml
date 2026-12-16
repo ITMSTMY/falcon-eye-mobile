@@ -2,7 +2,7 @@ name: falcon_eye_mobile
 description: Falcon Eye Early Warning System
 publish_to: 'none'
 
-version: 4.9.18+1
+version: 4.9.19+2
 
 environment:
   sdk: '>=3.10.0 <4.0.0'

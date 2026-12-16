@@ -227,8 +227,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Future<void> openLink(String raw) async {
-    final uri = Uri.tryParse(raw);
-    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return;
+    final uri = readableAdvisoryUri(raw);
+    if (uri == null) return;
     try {
       if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
     } on PlatformException {
@@ -998,8 +998,15 @@ class _AlertDetails extends StatelessWidget {
       t('تاريخ مراجعة النشرة', 'Advisory revision'): a.value('revision_date'),
       t('المكونات', 'Named components'): a.strings('components').join(', '),
     };
+    final primary = advisoryUri(a);
     final links = [
-      (t('النشرة الأصلية', 'Original advisory'), a.value('url')),
+      if (primary != null)
+        (
+          primary.host == 'www.cve.org'
+              ? t('سجل الثغرة', 'CVE record')
+              : t('النشرة الأصلية', 'Original advisory'),
+          primary.toString(),
+        ),
       (
         t('دليل الاستغلال', 'Exploitation evidence'),
         a.value('exploitation_reference'),
@@ -1037,8 +1044,7 @@ class _AlertDetails extends StatelessWidget {
               ),
             ),
             for (final (label, url) in links)
-              if (Uri.tryParse(url) case final Uri uri
-                  when uri.scheme == 'https' && uri.host.isNotEmpty)
+              if (readableAdvisoryUri(url) != null)
                 TextButton(onPressed: () => openLink(url), child: Text(label)),
           ],
         ),

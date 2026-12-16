@@ -4,7 +4,43 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 final website = Uri.https('cyber-alert-global.onrender.com');
-const release = '4.9.18';
+const release = '4.9.19';
+
+/// Only user-readable HTTPS links belong in the mobile interface.
+Uri? readableAdvisoryUri(String raw) {
+  final uri = Uri.tryParse(raw);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty) {
+    return null;
+  }
+  try {
+    final path = Uri.decodeComponent(
+      uri.path,
+    ).toLowerCase().replaceFirst(RegExp(r'/+$'), '');
+    if (RegExp(r'\.(?:json|xml|csv|rss|atom)(?:\.gz)?$').hasMatch(path) ||
+        path.endsWith('/json') ||
+        path.contains('/.well-known/csaf/') ||
+        uri.host == 'raw.githubusercontent.com') {
+      return null;
+    }
+    return uri;
+  } on FormatException {
+    return null;
+  } on ArgumentError {
+    return null;
+  }
+}
+
+Uri? advisoryUri(Alert alert) {
+  final readable = readableAdvisoryUri(alert.value('url'));
+  if (readable != null) return readable;
+  final id = alert.id.trim().toUpperCase();
+  if (!RegExp(r'^CVE-\d{4}-\d{4,}$').hasMatch(id)) return null;
+  return Uri.https('www.cve.org', '/CVERecord', {'id': id});
+}
+
 typedef AffectedProduct = ({String vendor, String product});
 
 class Alert {
